@@ -1,0 +1,1553 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Tarot Investment Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.css" rel="stylesheet">
+<!-- Google AdSense -->
+<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    background: #0a0a1a;
+    color: #e0e0e0;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  canvas#starfield {
+    position: fixed; top: 0; left: 0;
+    width: 100%; height: 100%;
+    pointer-events: none; z-index: 0;
+  }
+  .container {
+    position: relative; z-index: 1;
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px 16px 60px;
+  }
+
+  /* Language Toggle */
+  #langToggle {
+    position: fixed;
+    top: 16px; right: 16px;
+    z-index: 1000;
+    background: rgba(138,43,226,0.8);
+    color: #fff;
+    border: 1px solid #9b59b6;
+    border-radius: 20px;
+    padding: 6px 16px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    transition: background 0.2s;
+  }
+  #langToggle:hover { background: rgba(138,43,226,1); }
+
+  /* Header */
+  .header {
+    text-align: center;
+    padding: 40px 0 20px;
+  }
+  .header h1 {
+    font-size: clamp(24px, 5vw, 40px);
+    font-weight: 800;
+    background: linear-gradient(135deg, #ffd700, #ff69b4, #9b59b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+  .header p {
+    font-size: 14px;
+    color: #aaa;
+    font-weight: 400;
+  }
+
+  /* AdSense */
+  .ad-container {
+    width: 100%;
+    text-align: center;
+    margin: 16px auto;
+    min-height: 90px;
+    background: rgba(255,255,255,0.03);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .ad-label {
+    font-size: 10px;
+    color: #555;
+    text-align: center;
+    padding: 4px 0 2px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* Input Section */
+  .input-section {
+    max-width: 480px;
+    width: 90%;
+    margin: 0 auto 24px;
+  }
+  .input-wrapper {
+    position: relative;
+  }
+  #stockInput {
+    width: 100%;
+    padding: 12px 16px;
+    background: rgba(255,255,255,0.08);
+    border: 1px solid rgba(138,43,226,0.5);
+    border-radius: 10px;
+    color: #fff;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+  #stockInput:focus { border-color: #8a2be2; }
+  #stockInput::placeholder { color: #666; font-size: 12px; }
+  #stockStatus {
+    margin-top: 6px;
+    font-size: 12px;
+    min-height: 18px;
+    text-align: center;
+  }
+  #stockStatus.success { color: #4caf50; }
+  #stockStatus.error { color: #f44336; }
+  #stockStatus.loading { color: #ffd700; }
+
+  /* Autocomplete Dropdown */
+  #autocompleteList {
+    position: absolute;
+    top: calc(100% + 4px);
+    left: 0; right: 0;
+    background: #1a1a2e;
+    border: 1px solid rgba(138,43,226,0.6);
+    border-radius: 8px;
+    max-height: 220px;
+    overflow-y: auto;
+    z-index: 500;
+    display: none;
+  }
+  #autocompleteList.open { display: block; }
+  .ac-item {
+    padding: 10px 14px;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    transition: background 0.15s;
+  }
+  .ac-item:last-child { border-bottom: none; }
+  .ac-item:hover { background: rgba(138,43,226,0.25); }
+  .ac-item .ac-name { color: #fff; font-weight: 600; }
+  .ac-item .ac-code { color: #aaa; font-size: 11px; }
+  .ac-item .ac-market {
+    font-size: 10px;
+    padding: 2px 7px;
+    border-radius: 10px;
+    margin-left: 8px;
+  }
+  .ac-item .ac-market.kospi { background: rgba(33,150,243,0.3); color: #64b5f6; }
+  .ac-item .ac-market.kosdaq { background: rgba(76,175,80,0.3); color: #81c784; }
+
+  /* Draw Button */
+  .draw-btn {
+    display: block;
+    margin: 0 auto;
+    padding: 12px 32px;
+    background: linear-gradient(135deg, #8a2be2, #4a0080);
+    color: #fff;
+    border: none;
+    border-radius: 25px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 20px rgba(138,43,226,0.4);
+  }
+  .draw-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(138,43,226,0.6); }
+  .draw-btn:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+  /* Spread Area */
+  #spreadArea {
+    display: none;
+    margin-top: 32px;
+  }
+  .spread-title {
+    text-align: center;
+    font-size: 13px;
+    color: #aaa;
+    margin-bottom: 20px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .cards-row {
+    display: flex;
+    justify-content: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+  .card-slot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 160px;
+  }
+  .pos-label {
+    font-size: 11px;
+    color: #ffd700;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+    text-align: center;
+  }
+  .card-flipper {
+    perspective: 800px;
+    width: 140px;
+    height: 240px;
+  }
+  .card-inner {
+    width: 100%; height: 100%;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 0.7s ease;
+  }
+  .card-inner.flipped { transform: rotateY(180deg); }
+  .card-face {
+    position: absolute; width: 100%; height: 100%;
+    backface-visibility: hidden;
+    border-radius: 10px;
+    overflow: hidden;
+  }
+  .card-back {
+    background: linear-gradient(135deg, #1a0035, #4a0080);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 40px;
+    border: 2px solid rgba(138,43,226,0.5);
+  }
+  .card-front {
+    transform: rotateY(180deg);
+    border: 2px solid rgba(255,215,0,0.4);
+  }
+  .card-front img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  /* Card Info (below image) */
+  .card-info {
+    margin-top: 10px;
+    text-align: center;
+    width: 160px;
+  }
+  .card-name-en {
+    font-size: 13px;
+    font-weight: 700;
+    color: #ffd700;
+    line-height: 1.3;
+  }
+  .card-name-ko {
+    font-size: 11px;
+    color: #ddd;
+    margin-top: 2px;
+  }
+  .card-interpretation {
+    font-size: 11px;
+    color: #fff;
+    margin-top: 6px;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .card-numerology {
+    margin-top: 8px;
+    background: rgba(138,43,226,0.2);
+    border: 1px solid rgba(138,43,226,0.4);
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 10px;
+    color: #c9b1e8;
+    line-height: 1.5;
+    text-align: left;
+  }
+  .card-numerology .num-title {
+    color: #ffd700;
+    font-weight: 700;
+    font-size: 10px;
+    display: block;
+    margin-bottom: 3px;
+  }
+
+  /* Advice Button */
+  #adviceBtnWrap {
+    display: none;
+    text-align: center;
+    margin-top: 28px;
+  }
+  .advice-btn {
+    padding: 12px 28px;
+    background: transparent;
+    border: 2px solid #e74c3c;
+    color: #e74c3c;
+    border-radius: 25px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    animation: pulse-red 2s infinite;
+    transition: background 0.2s, color 0.2s;
+  }
+  .advice-btn:hover { background: #e74c3c; color: #fff; }
+  @keyframes pulse-red {
+    0%,100% { box-shadow: 0 0 0 0 rgba(231,76,60,0.4); }
+    50% { box-shadow: 0 0 0 10px rgba(231,76,60,0); }
+  }
+
+  /* Advice Card Row */
+  #adviceArea {
+    display: none;
+    margin-top: 24px;
+  }
+  .advice-row {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  .advice-pos-label {
+    font-size: 12px;
+    color: #e74c3c;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    margin-bottom: 10px;
+  }
+
+  /* Result Section */
+  #resultSection {
+    display: none;
+    margin-top: 32px;
+  }
+
+  /* Ad between cards and result */
+  #adMid { display: none; margin-top: 24px; }
+
+  /* Energy Bar */
+  .energy-bar-wrap {
+    margin: 0 auto 24px;
+    max-width: 500px;
+  }
+  .energy-labels {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    color: #aaa;
+    margin-bottom: 4px;
+  }
+  .energy-bar-bg {
+    height: 12px;
+    border-radius: 6px;
+    background: linear-gradient(to right, #c0392b, #e74c3c, #f39c12, #27ae60, #1a7a3a);
+    position: relative;
+    overflow: visible;
+  }
+  .energy-needle {
+    position: absolute;
+    top: -4px;
+    width: 4px;
+    height: 20px;
+    background: #fff;
+    border-radius: 2px;
+    transform: translateX(-50%);
+    transition: left 1s ease;
+    box-shadow: 0 0 6px rgba(255,255,255,0.8);
+  }
+
+  /* Recommendation Box */
+  .rec-box {
+    text-align: center;
+    padding: 20px;
+    border-radius: 14px;
+    margin: 0 auto 24px;
+    max-width: 380px;
+    border: 2px solid;
+  }
+  .rec-box.strong-buy { background: rgba(0,100,0,0.25); border-color: #1a7a3a; }
+  .rec-box.buy { background: rgba(39,174,96,0.15); border-color: #27ae60; }
+  .rec-box.hold { background: rgba(243,156,18,0.15); border-color: #f39c12; }
+  .rec-box.sell { background: rgba(231,76,60,0.15); border-color: #e74c3c; }
+  .rec-box.strong-sell { background: rgba(120,0,0,0.25); border-color: #c0392b; }
+  .rec-label {
+    font-size: clamp(22px, 4vw, 32px);
+    font-weight: 900;
+    letter-spacing: 2px;
+    margin-bottom: 6px;
+  }
+  .rec-score { font-size: 13px; color: #aaa; margin-bottom: 10px; }
+  .rec-summary { font-size: 13px; color: #ddd; line-height: 1.6; }
+
+  /* Real-time Links */
+  #realTimeSection {
+    display: none;
+    margin-top: 20px;
+    text-align: center;
+  }
+  .realtime-title {
+    font-size: 13px;
+    color: #aaa;
+    margin-bottom: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .realtime-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .realtime-btn {
+    display: inline-block;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .realtime-btn:hover { transform: translateY(-2px); }
+  .realtime-btn.naver {
+    background: rgba(3,199,90,0.2);
+    border: 1px solid #03c75a;
+    color: #03c75a;
+  }
+  .realtime-btn.sa {
+    background: rgba(41,182,246,0.2);
+    border: 1px solid #29b6f6;
+    color: #29b6f6;
+  }
+
+  /* Ad bottom */
+  #adBottom { display: none; margin-top: 24px; }
+
+  /* Reset Button */
+  #resetBtn {
+    display: none;
+    margin: 28px auto 0;
+    padding: 12px 32px;
+    background: transparent;
+    border: 2px solid #9b59b6;
+    color: #9b59b6;
+    border-radius: 25px;
+    font-family: 'Pretendard', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  #resetBtn:hover {
+    background: #9b59b6;
+    color: #fff;
+    transform: translateY(-2px);
+  }
+
+  /* Disclaimer */
+  .disclaimer {
+    text-align: center;
+    font-size: 11px;
+    color: #555;
+    margin-top: 32px;
+    line-height: 1.6;
+    padding: 0 20px;
+  }
+
+  @media (max-width: 480px) {
+    .cards-row { gap: 10px; }
+    .card-slot { width: 130px; }
+    .card-flipper { width: 108px; height: 185px; }
+    .card-info { width: 130px; }
+  }
+</style>
+</head>
+<body>
+<canvas id="starfield"></canvas>
+
+<button id="langToggle">KOREAN</button>
+
+<div class="container">
+  <!-- Header -->
+  <div class="header">
+    <h1>🃏 Tarot Investment Guide</h1>
+    <p id="headerSubtitle">Your Personal Investment Scenario through the Cards</p>
+  </div>
+
+  <!-- Ad 1: Below Header -->
+  <div class="ad-container">
+    <div class="ad-label">Advertisement</div>
+    <ins class="adsbygoogle"
+         style="display:block"
+         data-ad-client="ca-pub-XXXXXXXXXXXXXXXXXX"
+         data-ad-slot="1111111111"
+         data-ad-format="auto"
+         data-full-width-responsive="true"></ins>
+    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+  </div>
+
+  <!-- Input Section -->
+  <div class="input-section">
+    <div class="input-wrapper">
+      <input type="text" id="stockInput"
+             placeholder="Domestic: 삼성전자, 카카오 | International: AAPL, TSLA"
+             autocomplete="off">
+      <div id="autocompleteList"></div>
+    </div>
+    <div id="stockStatus"></div>
+    <button class="draw-btn" id="drawBtn" style="margin-top:14px" data-i18n="drawBtn">Draw 3 Cards</button>
+  </div>
+
+  <!-- Spread -->
+  <div id="spreadArea">
+    <div class="spread-title" id="spreadTitle">✦ 3-Card Investment Spread ✦</div>
+    <div class="cards-row" id="cardsRow"></div>
+
+    <!-- Advice Button -->
+    <div id="adviceBtnWrap">
+      <button class="advice-btn" id="adviceBtn" data-i18n="adviceBtn">✨ Draw Advice Card</button>
+    </div>
+
+    <!-- Advice Area -->
+    <div id="adviceArea">
+      <div class="advice-row">
+        <div class="advice-pos-label" id="advicePosLabel">✦ ADVICE ✦</div>
+        <div id="adviceCardSlot"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ad Mid (shown after advice card) -->
+  <div id="adMid">
+    <div class="ad-container">
+      <div class="ad-label">Advertisement</div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXXXX"
+           data-ad-slot="2222222222"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </div>
+
+  <!-- Result Section -->
+  <div id="resultSection">
+    <div class="energy-bar-wrap">
+      <div class="energy-labels">
+        <span id="labelStrongSell">STRONG SELL</span>
+        <span id="labelSell">SELL</span>
+        <span id="labelHold">HOLD</span>
+        <span id="labelBuy">BUY</span>
+        <span id="labelStrongBuy">STRONG BUY</span>
+      </div>
+      <div class="energy-bar-bg">
+        <div class="energy-needle" id="energyNeedle"></div>
+      </div>
+    </div>
+    <div id="recBox" class="rec-box">
+      <div class="rec-label" id="recLabel"></div>
+      <div class="rec-score" id="recScore"></div>
+      <div class="rec-summary" id="recSummary"></div>
+    </div>
+
+    <!-- Real-time Links -->
+    <div id="realTimeSection">
+      <div class="realtime-title" id="realtimeTitle">📡 Check Real-Time Analysis</div>
+      <div class="realtime-buttons" id="realtimeButtons"></div>
+    </div>
+  </div>
+
+  <!-- Ad Bottom -->
+  <div id="adBottom">
+    <div class="ad-container">
+      <div class="ad-label">Advertisement</div>
+      <ins class="adsbygoogle"
+           style="display:block"
+           data-ad-client="ca-pub-XXXXXXXXXXXXXXXXXX"
+           data-ad-slot="3333333333"
+           data-ad-format="auto"
+           data-full-width-responsive="true"></ins>
+      <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
+    </div>
+  </div>
+
+  <!-- Reset Button -->
+  <button id="resetBtn" data-i18n="resetBtn">🔄 Search Another Stock</button>
+
+  <!-- Disclaimer -->
+  <p class="disclaimer" id="disclaimer">
+    ⚠️ This service is for entertainment purposes only. Please consult a qualified financial advisor for actual investment decisions. Tarot readings do not guarantee financial outcomes.
+  </p>
+</div>
+
+<script>
+// ============================================================
+// TRANSLATIONS
+// ============================================================
+const TRANSLATIONS = {
+  en: {
+    langBtn: 'KOREAN',
+    title: '🃏 Tarot Investment Guide',
+    subtitle: 'Your Personal Investment Scenario through the Cards',
+    placeholder: 'Domestic: 삼성전자, 카카오 | International: AAPL, TSLA',
+    drawBtn: 'Draw 3 Cards',
+    spreadTitle: '✦ 3-Card Investment Spread ✦',
+    adviceBtn: '✨ Draw Advice Card',
+    advicePosLabel: '✦ ADVICE ✦',
+    resetBtn: '🔄 Search Another Stock',
+    disclaimer: '⚠️ This service is for entertainment purposes only. Please consult a qualified financial advisor for actual investment decisions. Tarot readings do not guarantee financial outcomes.',
+    realtimeTitle: '📡 Check Real-Time Analysis',
+    realtimeSubtitle: 'Reference with professional analysis',
+    positions: ['MY MINDSET', 'EXPECTED PERFORMANCE', 'EXTERNAL VARIABLES'],
+    recLabels: { 'strong-buy': '⬆⬆ STRONG BUY', 'buy': '⬆ BUY', 'hold': '◆ HOLD', 'sell': '⬇ SELL', 'strong-sell': '⬇⬇ STRONG SELL' },
+    recSummaries: {
+      'strong-buy': 'The cards strongly align with bullish energy. The investment cosmos favors bold action. Consider increasing your position.',
+      'buy': 'Positive energy flows through the spread. The cards indicate growth potential. A measured buy is supported.',
+      'hold': 'The cards reveal balance and transition. Neither strong buy nor sell — patience and monitoring are advised.',
+      'sell': 'The spread hints at declining energy and risk. Reducing exposure may be wise at this time.',
+      'strong-sell': 'The cards strongly warn of turbulence ahead. Significant risk is indicated. Consider exiting the position.'
+    },
+    scoreLabel: 'Investment Energy Score',
+    navLabel: '📈 Stock Detail (Naver)',
+    saForecastLabel: '🔮 Forecast Analysis (StockAnalysis)',
+    saDetailLabel: '📈 Stock Detail (StockAnalysis)',
+    numTitle: '🔢 Numerology',
+    searchLoading: '⏳ Searching...',
+    searchSuccess: (name, code, market) => `✅ ${name} (${code}) · ${market}`,
+    searchNotFound: '❌ Stock not found. Please enter a Korean name or English ticker.',
+    searchInvalid: 'Please enter a Korean stock name (domestic) or English ticker (international).',
+    labelStrongSell: 'STRONG SELL',
+    labelSell: 'SELL',
+    labelHold: 'HOLD',
+    labelBuy: 'BUY',
+    labelStrongBuy: 'STRONG BUY',
+  },
+  ko: {
+    langBtn: 'English',
+    title: '🃏 Tarot 투자 가이드',
+    subtitle: '카드가 말하는 나만의 투자 시나리오',
+    placeholder: '국내: 삼성전자, 카카오 | 해외: AAPL, TSLA',
+    drawBtn: '카드 3장 뽑기',
+    spreadTitle: '✦ 3카드 투자 배열 ✦',
+    adviceBtn: '✨ 조언 카드 뽑기',
+    advicePosLabel: '✦ 조언 ✦',
+    resetBtn: '🔄 다른 종목 검색',
+    disclaimer: '⚠️ 이 서비스는 오락 목적으로만 제공됩니다. 실제 투자 결정은 반드시 전문 재무상담사와 상의하세요. 타로 리딩은 금융 결과를 보장하지 않습니다.',
+    realtimeTitle: '📡 실시간 투자의견 확인',
+    realtimeSubtitle: '전문가 분석과 함께 참고하세요',
+    positions: ['나의 마음', '예상 실적', '외부 변수'],
+    recLabels: { 'strong-buy': '⬆⬆ 강력 매수', 'buy': '⬆ 매수', 'hold': '◆ 보유', 'sell': '⬇ 매도', 'strong-sell': '⬇⬇ 강력 매도' },
+    recSummaries: {
+      'strong-buy': '카드의 에너지가 강력한 상승 신호를 보냅니다. 투자 우주가 대담한 행동을 지지합니다. 포지션 확대를 고려하세요.',
+      'buy': '긍정적 에너지가 배열에 흐릅니다. 카드는 성장 잠재력을 시사합니다. 신중한 매수가 지지됩니다.',
+      'hold': '카드는 균형과 전환을 드러냅니다. 강한 매수도 매도도 아닌 — 인내와 모니터링이 권장됩니다.',
+      'sell': '배열이 약화하는 에너지와 리스크를 암시합니다. 현 시점에서 노출을 줄이는 것이 현명할 수 있습니다.',
+      'strong-sell': '카드가 강하게 앞날의 난기류를 경고합니다. 상당한 위험이 시사됩니다. 포지션 청산을 고려하세요.'
+    },
+    scoreLabel: '투자 에너지 점수',
+    navLabel: '📈 종목 상세 (네이버 증권)',
+    saForecastLabel: '🔮 Forecast 분석 (StockAnalysis)',
+    saDetailLabel: '📈 종목 상세 (StockAnalysis)',
+    numTitle: '🔢 수비학',
+    searchLoading: '⏳ 종목 검색 중...',
+    searchSuccess: (name, code, market) => `✅ ${name} (${code}) · ${market}`,
+    searchNotFound: '❌ 종목을 찾을 수 없습니다. 한글 종목명이나 영문 티커를 입력해 주세요.',
+    searchInvalid: '한글 종목명(국내) 또는 영문 티커(해외)를 입력해 주세요.',
+    labelStrongSell: '강력매도',
+    labelSell: '매도',
+    labelHold: '보유',
+    labelBuy: '매수',
+    labelStrongBuy: '강력매수',
+  }
+};
+
+let currentLang = 'en';
+
+function t(key) {
+  return TRANSLATIONS[currentLang][key] || TRANSLATIONS['en'][key] || key;
+}
+
+// ============================================================
+// KOREAN STOCK DATABASE (KOSPI + KOSDAQ ~200 stocks)
+// ============================================================
+const KOREAN_STOCKS = [
+  // KOSPI
+  {name:'삼성전자',code:'005930',market:'KOSPI'},{name:'SK하이닉스',code:'000660',market:'KOSPI'},
+  {name:'LG에너지솔루션',code:'373220',market:'KOSPI'},{name:'삼성바이오로직스',code:'207940',market:'KOSPI'},
+  {name:'현대차',code:'005380',market:'KOSPI'},{name:'셀트리온',code:'068270',market:'KOSPI'},
+  {name:'기아',code:'000270',market:'KOSPI'},{name:'KB금융',code:'105560',market:'KOSPI'},
+  {name:'POSCO홀딩스',code:'005490',market:'KOSPI'},{name:'신한지주',code:'055550',market:'KOSPI'},
+  {name:'하나금융지주',code:'086790',market:'KOSPI'},{name:'삼성SDI',code:'006400',market:'KOSPI'},
+  {name:'LG화학',code:'051910',market:'KOSPI'},{name:'현대모비스',code:'012330',market:'KOSPI'},
+  {name:'삼성생명',code:'032830',market:'KOSPI'},{name:'삼성화재',code:'000810',market:'KOSPI'},
+  {name:'LG전자',code:'066570',market:'KOSPI'},{name:'카카오',code:'035720',market:'KOSPI'},
+  {name:'NAVER',code:'035420',market:'KOSPI'},{name:'SK텔레콤',code:'017670',market:'KOSPI'},
+  {name:'KT',code:'030200',market:'KOSPI'},{name:'LG유플러스',code:'032640',market:'KOSPI'},
+  {name:'우리금융지주',code:'316140',market:'KOSPI'},{name:'카카오뱅크',code:'323410',market:'KOSPI'},
+  {name:'삼성전기',code:'009150',market:'KOSPI'},{name:'삼성증권',code:'016360',market:'KOSPI'},
+  {name:'삼성물산',code:'028260',market:'KOSPI'},{name:'현대건설',code:'000720',market:'KOSPI'},
+  {name:'GS건설',code:'006360',market:'KOSPI'},{name:'DL이앤씨',code:'375500',market:'KOSPI'},
+  {name:'롯데쇼핑',code:'023530',market:'KOSPI'},{name:'CJ제일제당',code:'097950',market:'KOSPI'},
+  {name:'오리온',code:'271560',market:'KOSPI'},{name:'농심',code:'004370',market:'KOSPI'},
+  {name:'하이트진로',code:'000080',market:'KOSPI'},{name:'한국조선해양',code:'009540',market:'KOSPI'},
+  {name:'HD현대중공업',code:'329180',market:'KOSPI'},{name:'HD현대',code:'267250',market:'KOSPI'},
+  {name:'한화에어로스페이스',code:'012450',market:'KOSPI'},{name:'한화솔루션',code:'009830',market:'KOSPI'},
+  {name:'현대제철',code:'004020',market:'KOSPI'},{name:'POSCO퓨처엠',code:'003670',market:'KOSPI'},
+  {name:'고려아연',code:'010130',market:'KOSPI'},{name:'SK',code:'034730',market:'KOSPI'},
+  {name:'금호석유',code:'011780',market:'KOSPI'},{name:'롯데케미칼',code:'011170',market:'KOSPI'},
+  {name:'한화',code:'000880',market:'KOSPI'},{name:'두산에너빌리티',code:'034020',market:'KOSPI'},
+  {name:'현대위아',code:'011210',market:'KOSPI'},{name:'아모레퍼시픽',code:'090430',market:'KOSPI'},
+  {name:'LG생활건강',code:'051900',market:'KOSPI'},{name:'한국전력',code:'015760',market:'KOSPI'},
+  {name:'포스코인터내셔널',code:'047050',market:'KOSPI'},{name:'SK이노베이션',code:'096770',market:'KOSPI'},
+  {name:'두산밥캣',code:'241560',market:'KOSPI'},{name:'SK바이오팜',code:'326030',market:'KOSPI'},
+  {name:'코스맥스',code:'192820',market:'KOSPI'},{name:'한국콜마',code:'161890',market:'KOSPI'},
+  {name:'F&F',code:'383220',market:'KOSPI'},{name:'휠라홀딩스',code:'081660',market:'KOSPI'},
+  {name:'영원무역',code:'111770',market:'KOSPI'},{name:'한세실업',code:'105630',market:'KOSPI'},
+  {name:'이마트',code:'139480',market:'KOSPI'},{name:'현대백화점',code:'069960',market:'KOSPI'},
+  {name:'신세계',code:'004170',market:'KOSPI'},{name:'BGF리테일',code:'282330',market:'KOSPI'},
+  {name:'유한양행',code:'000100',market:'KOSPI'},{name:'한미약품',code:'128940',market:'KOSPI'},
+  {name:'종근당',code:'185750',market:'KOSPI'},{name:'GC녹십자',code:'006280',market:'KOSPI'},
+  {name:'셀트리온제약',code:'068760',market:'KOSPI'},{name:'솔브레인',code:'357780',market:'KOSPI'},
+  {name:'DB하이텍',code:'000145',market:'KOSPI'},{name:'삼성중공업',code:'010140',market:'KOSPI'},
+  {name:'한국항공우주',code:'047810',market:'KOSPI'},{name:'대한항공',code:'003490',market:'KOSPI'},
+  {name:'아시아나항공',code:'020560',market:'KOSPI'},{name:'현대글로비스',code:'086280',market:'KOSPI'},
+  {name:'LG이노텍',code:'011070',market:'KOSPI'},{name:'삼성엔지니어링',code:'028050',market:'KOSPI'},
+  {name:'GS리테일',code:'007070',market:'KOSPI'},{name:'코웰패션',code:'033290',market:'KOSPI'},
+  {name:'동아에스티',code:'170900',market:'KOSPI'},{name:'OCI홀딩스',code:'456040',market:'KOSPI'},
+  {name:'효성첨단소재',code:'298050',market:'KOSPI'},{name:'SKC',code:'011790',market:'KOSPI'},
+  {name:'호텔신라',code:'008770',market:'KOSPI'},{name:'넥센타이어',code:'002350',market:'KOSPI'},
+  {name:'한국타이어앤테크놀로지',code:'161390',market:'KOSPI'},
+  // KOSDAQ
+  {name:'에코프로',code:'086520',market:'KOSDAQ'},{name:'에코프로비엠',code:'247540',market:'KOSDAQ'},
+  {name:'알테오젠',code:'196170',market:'KOSDAQ'},{name:'리가켐바이오',code:'141080',market:'KOSDAQ'},
+  {name:'HLB',code:'028300',market:'KOSDAQ'},{name:'HLB생명과학',code:'067630',market:'KOSDAQ'},
+  {name:'크래프톤',code:'259960',market:'KOSPI'},{name:'카카오게임즈',code:'293490',market:'KOSDAQ'},
+  {name:'넷마블',code:'251270',market:'KOSPI'},{name:'엔씨소프트',code:'036570',market:'KOSPI'},
+  {name:'펄어비스',code:'263750',market:'KOSDAQ'},{name:'컴투스',code:'078340',market:'KOSDAQ'},
+  {name:'웹젠',code:'069080',market:'KOSDAQ'},{name:'씨젠',code:'096530',market:'KOSDAQ'},
+  {name:'휴젤',code:'145020',market:'KOSDAQ'},{name:'에스에프에이',code:'056190',market:'KOSDAQ'},
+  {name:'원익IPS',code:'240810',market:'KOSDAQ'},{name:'주성엔지니어링',code:'036930',market:'KOSDAQ'},
+  {name:'피에스케이',code:'319660',market:'KOSDAQ'},{name:'테크윙',code:'089030',market:'KOSDAQ'},
+  {name:'하나마이크론',code:'067310',market:'KOSDAQ'},{name:'리노공업',code:'058470',market:'KOSDAQ'},
+  {name:'티씨케이',code:'064760',market:'KOSDAQ'},{name:'HPSP',code:'403870',market:'KOSDAQ'},
+  {name:'이오테크닉스',code:'039030',market:'KOSDAQ'},{name:'동진쎄미켐',code:'005290',market:'KOSDAQ'},
+  {name:'하이브',code:'352820',market:'KOSPI'},{name:'SM엔터테인먼트',code:'041510',market:'KOSDAQ'},
+  {name:'JYP엔터테인먼트',code:'035900',market:'KOSDAQ'},{name:'YG엔터테인먼트',code:'122870',market:'KOSDAQ'},
+  {name:'카카오페이',code:'377300',market:'KOSPI'},{name:'케이카',code:'381970',market:'KOSPI'},
+  {name:'포스코DX',code:'022100',market:'KOSDAQ'},{name:'삼천당제약',code:'000250',market:'KOSDAQ'},
+  {name:'셀트리온헬스케어',code:'091990',market:'KOSDAQ'},{name:'오스코텍',code:'039200',market:'KOSDAQ'},
+  {name:'신세계인터내셔날',code:'031430',market:'KOSPI'},{name:'코스피200ETF',code:'069500',market:'KOSPI'},
+  {name:'두산로보틱스',code:'454910',market:'KOSPI'},{name:'레인보우로보틱스',code:'277810',market:'KOSDAQ'},
+  {name:'코스닥150ETF',code:'229200',market:'KOSDAQ'},
+];
+
+function searchKoreanStock(query) {
+  const q = query.trim();
+  if (!q) return [];
+  const ql = q.toLowerCase();
+  const exact = KOREAN_STOCKS.filter(s => s.name === q);
+  if (exact.length) return exact.slice(0, 8);
+  const starts = KOREAN_STOCKS.filter(s => s.name.toLowerCase().startsWith(ql));
+  const contains = KOREAN_STOCKS.filter(s => s.name.toLowerCase().includes(ql) && !s.name.toLowerCase().startsWith(ql));
+  return [...starts, ...contains].slice(0, 8);
+}
+
+// ============================================================
+// TAROT CARD DATA (78 cards)
+// ============================================================
+const TAROT_CARDS = [
+  // Major Arcana
+  {id:0,nameEn:'The Fool',nameKo:'바보',img:'https://steve-p.org/cards/small/sm_RWSa-T-00.webp',score:0.5,
+   interpEn:'New beginnings, leap of faith, untested potential. Fresh market opportunity knocks — an exciting but uncertain entry point.',
+   interpKo:'새로운 시작, 믿음의 도약, 검증되지 않은 잠재력. 새로운 시장 기회가 찾아오지만 불확실한 진입점을 의미합니다.',
+   numEn:'0 — Infinite potential, the blank slate before action. Zero risk-awareness warns of impulsive moves.',
+   numKo:'0 — 무한한 잠재력, 행동 전의 백지 상태. 제로 리스크 인식은 충동적 행동을 경고합니다.'},
+  {id:1,nameEn:'The Magician',nameKo:'마법사',img:'https://steve-p.org/cards/small/sm_RWSa-T-01.webp',score:1.2,
+   interpEn:'Mastery, resourcefulness, manifesting power. All tools are in hand — decisive action brings results. A strong signal of skillful execution.',
+   interpKo:'숙달, 자원 활용, 현실화 능력. 모든 도구가 준비되어 있습니다. 능숙한 실행의 강한 신호입니다.',
+   numEn:'1 — Leadership, initiative, singular focus. The number of bold new starts and market leadership.',
+   numKo:'1 — 리더십, 주도권, 단일 집중. 대담한 새 출발과 시장 선도의 숫자입니다.'},
+  {id:2,nameEn:'The High Priestess',nameKo:'여사제',img:'https://steve-p.org/cards/small/sm_RWSa-T-02.webp',score:0.0,
+   interpEn:'Intuition, hidden knowledge, patience. Something unseen influences the market. Wait for information to surface before committing.',
+   interpKo:'직관, 숨겨진 지식, 인내. 보이지 않는 무언가가 시장에 영향을 미칩니다. 정보가 드러날 때까지 기다리세요.',
+   numEn:'2 — Duality, patience, the hidden. Markets hold secrets not yet revealed — gather intelligence.',
+   numKo:'2 — 이중성, 인내, 숨겨진 것. 시장은 아직 드러나지 않은 비밀을 품고 있습니다.'},
+  {id:3,nameEn:'The Empress',nameKo:'황후',img:'https://steve-p.org/cards/small/sm_RWSa-T-03.webp',score:1.0,
+   interpEn:'Abundance, fertility, growth. The market is ripe and productive. Long-term holdings are nurtured by favorable conditions.',
+   interpKo:'풍요, 비옥함, 성장. 시장이 성숙하고 생산적입니다. 장기 보유가 유리한 조건에 의해 육성됩니다.',
+   numEn:'3 — Creativity, expansion, abundance. Growth in multiples — a fertile period for investment returns.',
+   numKo:'3 — 창의성, 확장, 풍요. 복수 성장 — 투자 수익의 비옥한 시기입니다.'},
+  {id:4,nameEn:'The Emperor',nameKo:'황제',img:'https://steve-p.org/cards/small/sm_RWSa-T-04.webp',score:1.1,
+   interpEn:'Authority, structure, stability. Strong fundamentals and disciplined strategy prevail. The market rewards order and leadership.',
+   interpKo:'권위, 구조, 안정성. 강력한 기본기와 규율 있는 전략이 지배합니다.',
+   numEn:'4 — Foundation, order, discipline. Solid structures support long-term wealth building.',
+   numKo:'4 — 기초, 질서, 규율. 견고한 구조가 장기 자산 구축을 지지합니다.'},
+  {id:5,nameEn:'The Hierophant',nameKo:'교황',img:'https://steve-p.org/cards/small/sm_RWSa-T-05.webp',score:0.3,
+   interpEn:'Tradition, convention, established systems. Follow proven methods. Regulatory environments favor conservative plays.',
+   interpKo:'전통, 관습, 확립된 시스템. 검증된 방법을 따르세요. 규제 환경이 보수적인 접근을 지지합니다.',
+   numEn:'5 — Guidance, tradition, established wisdom. Market wisdom from experienced mentors holds value.',
+   numKo:'5 — 안내, 전통, 확립된 지혜. 경험 있는 멘토의 시장 지혜가 가치 있습니다.'},
+  {id:6,nameEn:'The Lovers',nameKo:'연인',img:'https://steve-p.org/cards/small/sm_RWSa-T-06.webp',score:0.6,
+   interpEn:'Choice, alignment, partnership. Choosing the right investment partner or sector alignment is key. A harmonious opportunity awaits.',
+   interpKo:'선택, 조화, 파트너십. 올바른 투자 파트너나 섹터 선택이 핵심입니다.',
+   numEn:'6 — Harmony, choice, relationships. Balanced portfolio relationships create harmonious returns.',
+   numKo:'6 — 조화, 선택, 관계. 균형 잡힌 포트폴리오 관계가 조화로운 수익을 만듭니다.'},
+  {id:7,nameEn:'The Chariot',nameKo:'전차',img:'https://steve-p.org/cards/small/sm_RWSa-T-07.webp',score:1.3,
+   interpEn:'Victory, determination, momentum. Overcoming obstacles through willpower. Strong upward momentum — ride the wave.',
+   interpKo:'승리, 결단, 모멘텀. 의지력으로 장애물을 극복합니다. 강한 상승 모멘텀 — 파도를 타세요.',
+   numEn:'7 — Willpower, victory, mastery. Seven is a powerful number — deep analysis precedes strong wins.',
+   numKo:'7 — 의지력, 승리, 숙달. 7은 강력한 숫자 — 깊은 분석이 강한 승리에 선행합니다.'},
+  {id:8,nameEn:'Strength',nameKo:'힘',img:'https://steve-p.org/cards/small/sm_RWSa-T-08.webp',score:0.9,
+   interpEn:'Inner strength, patience, taming volatility. Emotional discipline in turbulent markets yields steady gains.',
+   interpKo:'내적 힘, 인내, 변동성 제어. 격동하는 시장에서 감정적 규율이 꾸준한 수익을 낳습니다.',
+   numEn:'8 — Infinity, power, material success. Eight is the number of financial abundance and business strength.',
+   numKo:'8 — 무한, 권능, 물질적 성공. 8은 재정적 풍요와 비즈니스 강점의 숫자입니다.'},
+  {id:9,nameEn:'The Hermit',nameKo:'은둔자',img:'https://steve-p.org/cards/small/sm_RWSa-T-09.webp',score:-0.2,
+   interpEn:'Solitude, introspection, inner guidance. The market calls for deeper research. Pause and reflect before acting.',
+   interpKo:'고독, 내성, 내면의 안내. 시장은 더 깊은 연구를 요구합니다. 행동하기 전에 멈추고 성찰하세요.',
+   numEn:'9 — Completion, wisdom, the inner journey. Near the end of a cycle — prepare for the next phase.',
+   numKo:'9 — 완성, 지혜, 내면의 여정. 사이클의 끝에 가까움 — 다음 단계를 준비하세요.'},
+  {id:10,nameEn:'Wheel of Fortune',nameKo:'운명의 바퀴',img:'https://steve-p.org/cards/small/sm_RWSa-T-10.webp',score:0.7,
+   interpEn:'Turning point, cycles, destiny. The market is at an inflection point. Fortune favors those who act decisively at the turn.',
+   interpKo:'전환점, 사이클, 운명. 시장이 변곡점에 있습니다. 전환점에서 과감히 행동하는 자에게 행운이 옵니다.',
+   numEn:'10 — New cycle, completion, renewal. 10 reduces to 1 — fresh cycles of opportunity are opening.',
+   numKo:'10 — 새로운 사이클, 완성, 갱신. 10은 1로 환원 — 새로운 기회의 사이클이 열리고 있습니다.'},
+  {id:11,nameEn:'Justice',nameKo:'정의',img:'https://steve-p.org/cards/small/sm_RWSa-T-11.webp',score:0.2,
+   interpEn:'Fairness, truth, cause and effect. The market will correct to fair value. Balanced decisions are rewarded over time.',
+   interpKo:'공정함, 진실, 원인과 결과. 시장은 적정가치로 조정될 것입니다.',
+   numEn:'11 — Master number, intuition, balance. Heightened intuition guides fair market evaluation.',
+   numKo:'11 — 마스터 숫자, 직관, 균형. 고양된 직관이 공정한 시장 평가를 안내합니다.'},
+  {id:12,nameEn:'The Hanged Man',nameKo:'매달린 남자',img:'https://steve-p.org/cards/small/sm_RWSa-T-12.webp',score:-0.5,
+   interpEn:'Suspension, new perspective, waiting. Voluntary pause yields insight. The investment may be on hold for now.',
+   interpKo:'정지, 새로운 관점, 기다림. 자발적 멈춤이 통찰을 줍니다. 투자가 현재 보류 중일 수 있습니다.',
+   numEn:'3 (1+2) — Pause, sacrifice, alternative view. Unconventional thinking unlocks hidden value.',
+   numKo:'3(1+2) — 멈춤, 희생, 대안적 시각. 관습에 얽매이지 않는 사고가 숨겨진 가치를 열어줍니다.'},
+  {id:13,nameEn:'Death',nameKo:'죽음',img:'https://steve-p.org/cards/small/sm_RWSa-T-13.webp',score:-1.0,
+   interpEn:'Transformation, endings, inevitable change. A phase is ending. Consider rotating out of this position into new opportunities.',
+   interpKo:'변환, 끝, 불가피한 변화. 한 단계가 끝나고 있습니다. 포지션을 새로운 기회로 전환하는 것을 고려하세요.',
+   numEn:'4 (1+3) — Transformation, the end of cycles. Structural change is necessary for renewal.',
+   numKo:'4(1+3) — 변환, 사이클의 끝. 구조적 변화가 갱신에 필요합니다.'},
+  {id:14,nameEn:'Temperance',nameKo:'절제',img:'https://steve-p.org/cards/small/sm_RWSa-T-14.webp',score:0.4,
+   interpEn:'Balance, moderation, patience. Measured and steady progress. Avoid extremes — a diversified approach serves well.',
+   interpKo:'균형, 절제, 인내. 측정되고 꾸준한 진전. 극단을 피하세요 — 다각화된 접근이 도움이 됩니다.',
+   numEn:'5 (1+4) — Alchemy, balance, moderation. Mixing assets in the right proportion creates stability.',
+   numKo:'5(1+4) — 연금술, 균형, 절제. 올바른 비율로 자산을 혼합하면 안정성이 만들어집니다.'},
+  {id:15,nameEn:'The Devil',nameKo:'악마',img:'https://steve-p.org/cards/small/sm_RWSa-T-15.webp',score:-1.2,
+   interpEn:'Bondage, materialism, shadow forces. Greed or fear may be driving poor decisions. Unhealthy attachment to this position warns of risk.',
+   interpKo:'속박, 물질주의, 그림자 세력. 탐욕이나 두려움이 잘못된 결정을 이끌 수 있습니다.',
+   numEn:'6 (1+5) — Shadow, excess, binding. Overexposure and addictive trading patterns are dangerous.',
+   numKo:'6(1+5) — 그림자, 과잉, 속박. 과도한 노출과 중독적인 거래 패턴은 위험합니다.'},
+  {id:16,nameEn:'The Tower',nameKo:'탑',img:'https://steve-p.org/cards/small/sm_RWSa-T-16.webp',score:-1.5,
+   interpEn:'Sudden disruption, revelation, crisis. Unexpected market shock or news event ahead. Caution is strongly advised.',
+   interpKo:'갑작스러운 붕괴, 계시, 위기. 예상치 못한 시장 충격이나 뉴스가 앞에 있습니다. 강한 주의가 요구됩니다.',
+   numEn:'7 (1+6) — Disruption, revelation, awakening. Sudden market revelations force rapid re-evaluation.',
+   numKo:'7(1+6) — 붕괴, 계시, 각성. 갑작스러운 시장 계시가 빠른 재평가를 강요합니다.'},
+  {id:17,nameEn:'The Star',nameKo:'별',img:'https://steve-p.org/cards/small/sm_RWSa-T-17.webp',score:1.1,
+   interpEn:'Hope, inspiration, renewal after hardship. Light after darkness — the market recovers and shines. A beacon for long-term optimism.',
+   interpKo:'희망, 영감, 어려움 후의 갱신. 어둠 후의 빛 — 시장이 회복되고 빛납니다.',
+   numEn:'8 (1+7) — Infinite hope, healing, light. Markets healing from downturns signal forthcoming abundance.',
+   numKo:'8(1+7) — 무한한 희망, 치유, 빛. 침체에서 치유 중인 시장은 다가오는 풍요를 신호합니다.'},
+  {id:18,nameEn:'The Moon',nameKo:'달',img:'https://steve-p.org/cards/small/sm_RWSa-T-18.webp',score:-0.8,
+   interpEn:'Illusion, confusion, hidden fears. Market signals may be deceptive. High uncertainty — avoid major decisions until clarity emerges.',
+   interpKo:'환상, 혼란, 숨겨진 두려움. 시장 신호가 기만적일 수 있습니다. 높은 불확실성.',
+   numEn:'9 (1+8) — Illusion, subconscious, cycles. Beware of market mirages and incomplete information.',
+   numKo:'9(1+8) — 환상, 잠재의식, 사이클. 시장 신기루와 불완전한 정보를 조심하세요.'},
+  {id:19,nameEn:'The Sun',nameKo:'태양',img:'https://steve-p.org/cards/small/sm_RWSa-T-19.webp',score:1.4,
+   interpEn:'Joy, vitality, success, clarity. The market is illuminated and transparent. Outstanding positive energy for investments.',
+   interpKo:'기쁨, 활력, 성공, 명확성. 시장이 밝고 투명합니다. 투자에 매우 긍정적인 에너지입니다.',
+   numEn:'10/1 (1+9) — Radiance, success, new cycle. Maximum positive energy for market growth and returns.',
+   numKo:'10/1(1+9) — 방사, 성공, 새로운 사이클. 시장 성장과 수익을 위한 최대 긍정 에너지입니다.'},
+  {id:20,nameEn:'Judgement',nameKo:'심판',img:'https://steve-p.org/cards/small/sm_RWSa-T-20.webp',score:0.8,
+   interpEn:'Awakening, reckoning, transformation. A pivotal moment of evaluation. Rising from past mistakes toward a stronger position.',
+   interpKo:'각성, 심판, 변환. 평가의 중요한 순간. 과거의 실수를 딛고 더 강한 포지션으로 올라섭니다.',
+   numEn:'2 (2+0) — Rebirth, reflection, renewal. Recalibrate and rise stronger from market corrections.',
+   numKo:'2(2+0) — 재탄생, 반성, 갱신. 시장 조정으로부터 더 강하게 재조정하고 올라서세요.'},
+  {id:21,nameEn:'The World',nameKo:'세계',img:'https://steve-p.org/cards/small/sm_RWSa-T-21.webp',score:1.5,
+   interpEn:'Completion, wholeness, triumph. Full cycle completion — peak performance energy. The strongest signal of investment success.',
+   interpKo:'완성, 전체성, 승리. 완전한 사이클 완성 — 최고 성과 에너지. 투자 성공의 가장 강한 신호입니다.',
+   numEn:'3 (2+1) — Total completion, mastery, world achievement. Pinnacle of market performance energy.',
+   numKo:'3(2+1) — 완전한 완성, 숙달, 세계 성취. 시장 성과 에너지의 정점입니다.'},
+  // Minor Arcana - Wands
+  {id:22,nameEn:'Ace of Wands',nameKo:'완드 에이스',img:'https://steve-p.org/cards/small/sm_RWSa-W-0A.webp',score:1.0,
+   interpEn:'Creative spark, new venture, inspiration. The seed of a powerful opportunity. Exciting growth potential in an emerging sector.',
+   interpKo:'창의적 불꽃, 새로운 벤처, 영감. 강력한 기회의 씨앗. 신흥 섹터에서 흥미로운 성장 잠재력.',
+   numEn:'Ace (1) — Pure beginning, seed of fire. The spark that ignites new market movements.',
+   numKo:'에이스(1) — 순수한 시작, 불의 씨앗. 새로운 시장 움직임을 점화하는 불꽃입니다.'},
+  {id:23,nameEn:'Two of Wands',nameKo:'완드 2',img:'https://steve-p.org/cards/small/sm_RWSa-W-02.webp',score:0.5,
+   interpEn:'Planning, future vision, bold strategy. Surveying possibilities from a position of strength. The horizon holds promise.',
+   interpKo:'계획, 미래 비전, 대담한 전략. 강점의 위치에서 가능성을 조사합니다.',
+   numEn:'2 — Duality, planning, partnerships. Strategic partnerships open new investment avenues.',
+   numKo:'2 — 이중성, 계획, 파트너십. 전략적 파트너십이 새로운 투자 경로를 열어줍니다.'},
+  {id:24,nameEn:'Three of Wands',nameKo:'완드 3',img:'https://steve-p.org/cards/small/sm_RWSa-W-03.webp',score:0.8,
+   interpEn:'Expansion, foresight, enterprise. Plans are taking form. Early movers in growth sectors are rewarded.',
+   interpKo:'확장, 선견지명, 기업. 계획이 형태를 갖추고 있습니다. 성장 섹터의 선도자가 보상을 받습니다.',
+   numEn:'3 — Growth, creativity, expansion. Momentum is building in three directions simultaneously.',
+   numKo:'3 — 성장, 창의성, 확장. 모멘텀이 세 방향에서 동시에 구축되고 있습니다.'},
+  {id:25,nameEn:'Four of Wands',nameKo:'완드 4',img:'https://steve-p.org/cards/small/sm_RWSa-W-04.webp',score:0.9,
+   interpEn:'Celebration, harvest, stability. Goals achieved — a period of success and enjoyment of results.',
+   interpKo:'축하, 수확, 안정성. 목표 달성 — 성공과 결과 향유의 시기.',
+   numEn:'4 — Stability, foundation, harvest. Stable foundations reward patient investors.',
+   numKo:'4 — 안정성, 기초, 수확. 안정적인 기초가 인내하는 투자자를 보상합니다.'},
+  {id:26,nameEn:'Five of Wands',nameKo:'완드 5',img:'https://steve-p.org/cards/small/sm_RWSa-W-05.webp',score:-0.3,
+   interpEn:'Conflict, competition, challenges. Market competition intensifies. Volatility rises — protect positions carefully.',
+   interpKo:'갈등, 경쟁, 도전. 시장 경쟁이 치열해집니다. 변동성이 높아지고 있습니다.',
+   numEn:'5 — Conflict, change, competition. Competitive disruption challenges market stability.',
+   numKo:'5 — 갈등, 변화, 경쟁. 경쟁적 붕괴가 시장 안정성에 도전합니다.'},
+  {id:27,nameEn:'Six of Wands',nameKo:'완드 6',img:'https://steve-p.org/cards/small/sm_RWSa-W-06.webp',score:1.1,
+   interpEn:'Victory, public recognition, momentum. Market sentiment is strongly positive. Celebrate gains but stay vigilant.',
+   interpKo:'승리, 공개적 인정, 모멘텀. 시장 심리가 강하게 긍정적입니다.',
+   numEn:'6 — Victory, recognition, harmony. Public recognition drives price momentum higher.',
+   numKo:'6 — 승리, 인정, 조화. 공개적 인정이 가격 모멘텀을 높입니다.'},
+  {id:28,nameEn:'Seven of Wands',nameKo:'완드 7',img:'https://steve-p.org/cards/small/sm_RWSa-W-07.webp',score:0.3,
+   interpEn:'Defensiveness, holding ground, perseverance. The position faces pressure but has merit. Hold your thesis firmly.',
+   interpKo:'방어적 태도, 진지 고수, 인내. 포지션이 압력을 받지만 가치가 있습니다.',
+   numEn:'7 — Perseverance, challenge, mastery. Deep conviction holds value even in adversity.',
+   numKo:'7 — 인내, 도전, 숙달. 깊은 확신이 역경 속에서도 가치를 유지합니다.'},
+  {id:29,nameEn:'Eight of Wands',nameKo:'완드 8',img:'https://steve-p.org/cards/small/sm_RWSa-W-08.webp',score:1.2,
+   interpEn:'Speed, momentum, rapid progress. News flows fast and positively. Swiftly moving opportunity — act with confidence.',
+   interpKo:'속도, 모멘텀, 빠른 진전. 뉴스가 빠르게 긍정적으로 흐릅니다. 빠르게 움직이는 기회.',
+   numEn:'8 — Speed, abundance, swift action. Rapid momentum creates compounding investment opportunities.',
+   numKo:'8 — 속도, 풍요, 신속한 행동. 빠른 모멘텀이 복합 투자 기회를 만듭니다.'},
+  {id:30,nameEn:'Nine of Wands',nameKo:'완드 9',img:'https://steve-p.org/cards/small/sm_RWSa-W-09.webp',score:0.2,
+   interpEn:'Resilience, last stand, near-complete. Tired but persistent. The final phase — hold on to capture remaining gains.',
+   interpKo:'회복력, 마지막 저항, 거의 완성. 지쳤지만 끈질깁니다. 최종 단계 — 남은 수익을 위해 유지하세요.',
+   numEn:'9 — Completion, resilience, endurance. Near the end of a cycle — protect gains carefully.',
+   numKo:'9 — 완성, 회복력, 지구력. 사이클의 끝에 가까움 — 수익을 주의 깊게 보호하세요.'},
+  {id:31,nameEn:'Ten of Wands',nameKo:'완드 10',img:'https://steve-p.org/cards/small/sm_RWSa-W-10.webp',score:-0.4,
+   interpEn:'Burden, overextension, too much weight. Overloaded with obligations — time to shed underperformers and reduce exposure.',
+   interpKo:'부담, 과확장, 너무 많은 짐. 의무에 과부하 — 저성과 종목을 정리하고 노출을 줄일 때.',
+   numEn:'10/1 — Completion, overload, release. Excess burden must be shed for the next growth cycle.',
+   numKo:'10/1 — 완성, 과부하, 해방. 다음 성장 사이클을 위해 과도한 부담을 내려놓아야 합니다.'},
+  {id:32,nameEn:'Page of Wands',nameKo:'완드 페이지',img:'https://steve-p.org/cards/small/sm_RWSa-W-J1.webp',score:0.6,
+   interpEn:'Enthusiasm, exploration, early-stage. New investment idea full of promise but needs validation. Do your homework first.',
+   interpKo:'열정, 탐색, 초기 단계. 약속으로 가득한 새로운 투자 아이디어지만 검증이 필요합니다.',
+   numEn:'Page — Beginner energy, curiosity, new learning. Fresh perspectives uncover overlooked opportunities.',
+   numKo:'페이지 — 초보자 에너지, 호기심, 새로운 학습. 신선한 관점이 간과된 기회를 발견합니다.'},
+  {id:33,nameEn:'Knight of Wands',nameKo:'완드 기사',img:'https://steve-p.org/cards/small/sm_RWSa-W-J2.webp',score:0.9,
+   interpEn:'Bold action, adventure, charging forward. High energy and momentum. Aggressive growth strategy in play.',
+   interpKo:'대담한 행동, 모험, 전진. 높은 에너지와 모멘텀. 공격적인 성장 전략이 실행 중입니다.',
+   numEn:'Knight — Action, pursuit, momentum. Charging boldly into market opportunities with conviction.',
+   numKo:'기사 — 행동, 추구, 모멘텀. 확신을 가지고 시장 기회에 대담하게 돌진합니다.'},
+  {id:34,nameEn:'Queen of Wands',nameKo:'완드 여왕',img:'https://steve-p.org/cards/small/sm_RWSa-W-QU.webp',score:1.0,
+   interpEn:'Confidence, independence, charisma. A magnet for opportunity and support. Strong brand or sector leader.',
+   interpKo:'자신감, 독립성, 카리스마. 기회와 지지를 끌어당기는 자석. 강한 브랜드 또는 섹터 리더.',
+   numEn:'Queen — Mature wisdom, magnetism, nurturing power. Magnetic market forces attract sustained investment.',
+   numKo:'여왕 — 성숙한 지혜, 자력, 양육하는 힘. 자력 있는 시장 세력이 지속적인 투자를 끌어당깁니다.'},
+  {id:35,nameEn:'King of Wands',nameKo:'완드 킹',img:'https://steve-p.org/cards/small/sm_RWSa-W-KI.webp',score:1.2,
+   interpEn:'Vision, entrepreneurship, mastery of fire. Strategic visionary leadership. An industry titan at peak influence.',
+   interpKo:'비전, 기업가 정신, 불의 숙달. 전략적 비전 리더십. 정점의 영향력에 있는 업계 거물.',
+   numEn:'King — Full mastery, command, entrepreneurial fire. Peak leadership drives extraordinary market results.',
+   numKo:'킹 — 완전한 숙달, 지휘, 기업가적 불. 최정상의 리더십이 탁월한 시장 결과를 이끕니다.'},
+  // Minor Arcana - Cups
+  {id:36,nameEn:'Ace of Cups',nameKo:'컵 에이스',img:'https://steve-p.org/cards/small/sm_RWSa-C-0A.webp',score:0.8,
+   interpEn:'Emotional beginning, new opportunity, overflow. Overflowing with potential and goodwill. A fresh wave of positive sentiment.',
+   interpKo:'감정적 시작, 새로운 기회, 넘침. 잠재력과 선의로 넘쳐납니다. 긍정적 심리의 새로운 파도.',
+   numEn:'Ace (1) — Emotional beginnings, intuitive start. The heart of the market opens to new possibilities.',
+   numKo:'에이스(1) — 감정적 시작, 직관적 출발. 시장의 심장이 새로운 가능성에 열립니다.'},
+  {id:37,nameEn:'Two of Cups',nameKo:'컵 2',img:'https://steve-p.org/cards/small/sm_RWSa-C-02.webp',score:0.7,
+   interpEn:'Partnership, mutual value, connection. Strategic alliances or mergers create mutual benefit.',
+   interpKo:'파트너십, 상호 가치, 연결. 전략적 제휴나 합병이 상호 이익을 만듭니다.',
+   numEn:'2 — Balance, partnership, mutual exchange. Partnerships double the potential for market returns.',
+   numKo:'2 — 균형, 파트너십, 상호 교환. 파트너십이 시장 수익 잠재력을 두 배로 만듭니다.'},
+  {id:38,nameEn:'Three of Cups',nameKo:'컵 3',img:'https://steve-p.org/cards/small/sm_RWSa-C-03.webp',score:0.8,
+   interpEn:'Celebration, community, shared success. Broad market participation and shared prosperity.',
+   interpKo:'축하, 공동체, 공유된 성공. 광범위한 시장 참여와 공유된 번영.',
+   numEn:'3 — Joy, community, collective celebration. Rising market tides lift all boats together.',
+   numKo:'3 — 기쁨, 공동체, 집단적 축하. 상승하는 시장의 조류가 모든 배를 들어 올립니다.'},
+  {id:39,nameEn:'Four of Cups',nameKo:'컵 4',img:'https://steve-p.org/cards/small/sm_RWSa-C-04.webp',score:-0.3,
+   interpEn:'Contemplation, apathy, discontent. Missed opportunities due to inaction. Pay attention to the gifts offered.',
+   interpKo:'관조, 무관심, 불만. 무행동으로 인한 놓친 기회. 제공되는 선물에 주의를 기울이세요.',
+   numEn:'4 — Stagnation, missed chances, re-evaluation. Complacency costs — re-engage with market opportunities.',
+   numKo:'4 — 정체, 놓친 기회, 재평가. 자기만족은 대가를 치릅니다 — 시장 기회에 다시 참여하세요.'},
+  {id:40,nameEn:'Five of Cups',nameKo:'컵 5',img:'https://steve-p.org/cards/small/sm_RWSa-C-05.webp',score:-0.8,
+   interpEn:'Regret, loss focus, grief. Losses weigh heavily. Shift focus from what was lost to remaining opportunities.',
+   interpKo:'후회, 손실 집중, 슬픔. 손실이 무겁습니다. 잃어버린 것에서 남은 기회로 초점을 전환하세요.',
+   numEn:'5 — Loss, regret, transition. Emotional processing of losses is necessary before moving forward.',
+   numKo:'5 — 손실, 후회, 전환. 앞으로 나아가기 전에 손실의 감정적 처리가 필요합니다.'},
+  {id:41,nameEn:'Six of Cups',nameKo:'컵 6',img:'https://steve-p.org/cards/small/sm_RWSa-C-06.webp',score:0.4,
+   interpEn:'Nostalgia, past value, familiar patterns. Return to fundamentals and proven strategies.',
+   interpKo:'향수, 과거 가치, 친숙한 패턴. 기본기와 검증된 전략으로 돌아가세요.',
+   numEn:'6 — Harmony, past wisdom, familiar patterns. Historical price patterns offer valuable guidance.',
+   numKo:'6 — 조화, 과거 지혜, 친숙한 패턴. 역사적 가격 패턴이 귀중한 안내를 제공합니다.'},
+  {id:42,nameEn:'Seven of Cups',nameKo:'컵 7',img:'https://steve-p.org/cards/small/sm_RWSa-C-07.webp',score:-0.6,
+   interpEn:'Fantasy, confusion, too many options. Market noise and speculation cloud judgment. Ground yourself in facts.',
+   interpKo:'환상, 혼란, 너무 많은 옵션. 시장 소음과 투기가 판단을 흐립니다.',
+   numEn:'7 — Illusion, confusion, dreamscape. Unrealistic market fantasies lead to poor decisions.',
+   numKo:'7 — 환상, 혼란, 꿈의 풍경. 비현실적인 시장 환상이 잘못된 결정으로 이어집니다.'},
+  {id:43,nameEn:'Eight of Cups',nameKo:'컵 8',img:'https://steve-p.org/cards/small/sm_RWSa-C-08.webp',score:-0.7,
+   interpEn:'Abandonment, moving on, deeper meaning. Leaving what no longer serves. Time to exit and seek better opportunities.',
+   interpKo:'포기, 앞으로 나아감, 더 깊은 의미. 더 이상 도움이 되지 않는 것을 떠납니다.',
+   numEn:'8 — Transition, moving forward, release. Strategic exit from depleted positions frees capital.',
+   numKo:'8 — 전환, 앞으로 나아감, 해방. 고갈된 포지션에서의 전략적 출구가 자본을 자유롭게 합니다.'},
+  {id:44,nameEn:'Nine of Cups',nameKo:'컵 9',img:'https://steve-p.org/cards/small/sm_RWSa-C-09.webp',score:1.0,
+   interpEn:'Contentment, wishes fulfilled, satisfaction. All goals achieved — enjoy the fruits of a successful investment.',
+   interpKo:'만족, 소원 성취, 충족. 모든 목표 달성 — 성공적인 투자의 열매를 즐기세요.',
+   numEn:'9 — Fulfillment, contentment, near-complete. Wishes materializing as the investment cycle completes.',
+   numKo:'9 — 성취, 만족, 거의 완성. 투자 사이클이 완성되면서 소원이 실현됩니다.'},
+  {id:45,nameEn:'Ten of Cups',nameKo:'컵 10',img:'https://steve-p.org/cards/small/sm_RWSa-C-10.webp',score:1.1,
+   interpEn:'Joy, harmony, family success. Sustained prosperity and emotional fulfillment from investments.',
+   interpKo:'기쁨, 조화, 가족의 성공. 투자에서 지속적인 번영과 감정적 성취.',
+   numEn:'10/1 — Complete fulfillment, joy, new emotional cycle. Peak emotional satisfaction with investment outcomes.',
+   numKo:'10/1 — 완전한 성취, 기쁨, 새로운 감정 사이클. 투자 결과에 대한 최고의 감정적 만족.',
+  },
+  {id:46,nameEn:'Page of Cups',nameKo:'컵 페이지',img:'https://steve-p.org/cards/small/sm_RWSa-C-J1.webp',score:0.4,
+   interpEn:'Curious dreamer, intuitive message, creative offer. A new intuitive insight about the market arrives.',
+   interpKo:'호기심 많은 몽상가, 직관적 메시지, 창의적 제안. 시장에 대한 새로운 직관적 통찰이 도달합니다.',
+   numEn:'Page — Emotional curiosity, intuitive messages. New emotional intelligence signals market shifts.',
+   numKo:'페이지 — 감정적 호기심, 직관적 메시지. 새로운 감성 지능이 시장 변화를 신호합니다.'},
+  {id:47,nameEn:'Knight of Cups',nameKo:'컵 기사',img:'https://steve-p.org/cards/small/sm_RWSa-C-J2.webp',score:0.6,
+   interpEn:'Romance, idealism, following vision. Pursuing an idealistic investment thesis with emotional conviction.',
+   interpKo:'로맨스, 이상주의, 비전 추구. 감정적 확신으로 이상주의적 투자 이론을 추구합니다.',
+   numEn:'Knight — Emotional pursuit, vision, idealism. Passionate investment theses attract followers.',
+   numKo:'기사 — 감정적 추구, 비전, 이상주의. 열정적인 투자 이론이 추종자를 끌어당깁니다.'},
+  {id:48,nameEn:'Queen of Cups',nameKo:'컵 여왕',img:'https://steve-p.org/cards/small/sm_RWSa-C-QU.webp',score:0.8,
+   interpEn:'Emotional intelligence, intuition, empathy. Deep market intuition and emotional wisdom guide wise decisions.',
+   interpKo:'감성 지능, 직관, 공감. 깊은 시장 직관과 감정적 지혜가 현명한 결정을 안내합니다.',
+   numEn:'Queen — Emotional mastery, intuitive depth. Empathic understanding of market sentiment yields insight.',
+   numKo:'여왕 — 감정적 숙달, 직관적 깊이. 시장 심리에 대한 공감적 이해가 통찰을 만들어냅니다.'},
+  {id:49,nameEn:'King of Cups',nameKo:'컵 킹',img:'https://steve-p.org/cards/small/sm_RWSa-C-KI.webp',score:0.9,
+   interpEn:'Emotional maturity, compassionate leadership, wisdom. Calm mastery in turbulent markets — disciplined emotional control.',
+   interpKo:'감정적 성숙, 자비로운 리더십, 지혜. 격동하는 시장에서의 침착한 숙달 — 규율 있는 감정 통제.',
+   numEn:'King — Emotional command, wisdom, mastery. Calm market leadership through understanding human nature.',
+   numKo:'킹 — 감정적 지휘, 지혜, 숙달. 인간 본성을 이해하는 침착한 시장 리더십.'},
+  // Minor Arcana - Swords
+  {id:50,nameEn:'Ace of Swords',nameKo:'소드 에이스',img:'https://steve-p.org/cards/small/sm_RWSa-S-0A.webp',score:0.6,
+   interpEn:'Clarity, breakthrough, truth. A sudden insight cuts through confusion. The truth of the market is revealed clearly.',
+   interpKo:'명확함, 돌파구, 진실. 갑작스러운 통찰이 혼란을 꿰뚫습니다. 시장의 진실이 명확하게 드러납니다.',
+   numEn:'Ace (1) — Mental breakthrough, clarity. Sharp analysis cuts through market noise to reveal truth.',
+   numKo:'에이스(1) — 정신적 돌파구, 명확함. 날카로운 분석이 시장 소음을 뚫고 진실을 드러냅니다.'},
+  {id:51,nameEn:'Two of Swords',nameKo:'소드 2',img:'https://steve-p.org/cards/small/sm_RWSa-S-02.webp',score:-0.1,
+   interpEn:'Stalemate, indecision, blocked awareness. Investment decision is at an impasse. Gather more information before committing.',
+   interpKo:'교착상태, 우유부단, 차단된 인식. 투자 결정이 교착 상태에 있습니다.',
+   numEn:'2 — Stalemate, balance of opposing forces. Market indecision creates sideways price action.',
+   numKo:'2 — 교착상태, 상반된 힘의 균형. 시장 우유부단이 횡보 가격 움직임을 만듭니다.'},
+  {id:52,nameEn:'Three of Swords',nameKo:'소드 3',img:'https://steve-p.org/cards/small/sm_RWSa-S-03.webp',score:-1.0,
+   interpEn:'Heartbreak, sorrow, painful truth. A disappointing reality confronts the investor. Cut losses before they deepen.',
+   interpKo:'가슴 아픔, 슬픔, 고통스러운 진실. 실망스러운 현실이 투자자와 마주합니다. 손실이 깊어지기 전에 줄이세요.',
+   numEn:'3 — Sorrow, separation, painful truth. Painful corrections force confrontation with investment realities.',
+   numKo:'3 — 슬픔, 분리, 고통스러운 진실. 고통스러운 조정이 투자 현실과의 대면을 강요합니다.'},
+  {id:53,nameEn:'Four of Swords',nameKo:'소드 4',img:'https://steve-p.org/cards/small/sm_RWSa-S-04.webp',score:-0.2,
+   interpEn:'Rest, recovery, strategic retreat. Pause and recuperate. The market needs time to consolidate before next move.',
+   interpKo:'휴식, 회복, 전략적 후퇴. 멈추고 회복하세요. 시장은 다음 움직임 전에 통합할 시간이 필요합니다.',
+   numEn:'4 — Rest, recuperation, strategic pause. Consolidation phases prepare for the next market advance.',
+   numKo:'4 — 휴식, 회복, 전략적 멈춤. 통합 단계가 다음 시장 전진을 준비합니다.'},
+  {id:54,nameEn:'Five of Swords',nameKo:'소드 5',img:'https://steve-p.org/cards/small/sm_RWSa-S-05.webp',score:-0.9,
+   interpEn:'Conflict, defeat, hollow victory. Someone wins at others\' expense. Unethical practices or market manipulation at play.',
+   interpKo:'갈등, 패배, 공허한 승리. 누군가가 다른 사람들의 희생으로 이깁니다. 비윤리적 관행이나 시장 조작.',
+   numEn:'5 — Conflict, defeat, pyrrhic victory. Winning at too high a cost — reconsider the investment.',
+   numKo:'5 — 갈등, 패배, 피로스의 승리. 너무 높은 대가로 이기기 — 투자를 재고하세요.'},
+  {id:55,nameEn:'Six of Swords',nameKo:'소드 6',img:'https://steve-p.org/cards/small/sm_RWSa-S-06.webp',score:0.3,
+   interpEn:'Transition, moving toward calmer waters, gradual recovery. Leaving difficult market conditions behind.',
+   interpKo:'전환, 더 잔잔한 물로 이동, 점진적 회복. 어려운 시장 조건을 뒤로 하고 떠납니다.',
+   numEn:'6 — Transition, calmer passage. Moving from turbulent to stable market conditions.',
+   numKo:'6 — 전환, 더 조용한 통로. 격동적인 시장에서 안정적인 시장 조건으로 이동합니다.'},
+  {id:56,nameEn:'Seven of Swords',nameKo:'소드 7',img:'https://steve-p.org/cards/small/sm_RWSa-S-07.webp',score:-0.8,
+   interpEn:'Deception, strategy, getting away with it. Be wary of misleading information or market deception.',
+   interpKo:'기만, 전략, 빠져나감. 오해의 소지가 있는 정보나 시장 기만을 조심하세요.',
+   numEn:'7 — Deception, cunning, hidden agendas. Beware of false signals and manipulated market data.',
+   numKo:'7 — 기만, 교활함, 숨겨진 의도. 거짓 신호와 조작된 시장 데이터를 조심하세요.'},
+  {id:57,nameEn:'Eight of Swords',nameKo:'소드 8',img:'https://steve-p.org/cards/small/sm_RWSa-S-08.webp',score:-0.9,
+   interpEn:'Restriction, imprisonment of mind, self-imposed limits. Fear and perceived traps limit investment options.',
+   interpKo:'제약, 마음의 감금, 자기 부과된 한계. 두려움과 인지된 함정이 투자 옵션을 제한합니다.',
+   numEn:'8 — Restriction, mental prison, limitation. Mental blocks prevent clear investment decision-making.',
+   numKo:'8 — 제약, 정신적 감옥, 한계. 정신적 장벽이 명확한 투자 의사결정을 방해합니다.'},
+  {id:58,nameEn:'Nine of Swords',nameKo:'소드 9',img:'https://steve-p.org/cards/small/sm_RWSa-S-09.webp',score:-1.1,
+   interpEn:'Anxiety, nightmares, excessive worry. Fear-based decisions cloud judgment. Panic selling is not the answer.',
+   interpKo:'불안, 악몽, 과도한 걱정. 두려움 기반 결정이 판단을 흐립니다. 패닉 매도는 답이 아닙니다.',
+   numEn:'9 — Anxiety, crisis, mental anguish. Emotional overwhelm distorts investment perception.',
+   numKo:'9 — 불안, 위기, 정신적 고뇌. 감정적 압도가 투자 인식을 왜곡합니다.'},
+  {id:59,nameEn:'Ten of Swords',nameKo:'소드 10',img:'https://steve-p.org/cards/small/sm_RWSa-S-10.webp',score:-1.5,
+   interpEn:'Painful ending, rock bottom, defeat. The lowest point — but the dawn follows. Exit before total loss.',
+   interpKo:'고통스러운 끝, 바닥, 패배. 가장 낮은 지점 — 하지만 새벽이 옵니다. 전체 손실 전에 출구.',
+   numEn:'10/1 — Absolute ending, rock bottom, rebirth. Complete loss signals the end of a cycle, but rebirth follows.',
+   numKo:'10/1 — 절대적 끝, 바닥, 재탄생. 완전한 손실은 사이클의 끝을 신호하지만, 재탄생이 따릅니다.'},
+  {id:60,nameEn:'Page of Swords',nameKo:'소드 페이지',img:'https://steve-p.org/cards/small/sm_RWSa-S-J1.webp',score:0.2,
+   interpEn:'Curiosity, vigilance, mental agility. Watch the market carefully. Gather intelligence before acting.',
+   interpKo:'호기심, 경계, 정신적 민첩성. 시장을 주의 깊게 관찰하세요. 행동하기 전에 정보를 수집하세요.',
+   numEn:'Page — Mental curiosity, vigilance, sharp eye. Alert watchfulness reveals early market trends.',
+   numKo:'페이지 — 정신적 호기심, 경계, 날카로운 눈. 경각심 있는 관찰이 초기 시장 트렌드를 드러냅니다.'},
+  {id:61,nameEn:'Knight of Swords',nameKo:'소드 기사',img:'https://steve-p.org/cards/small/sm_RWSa-S-J2.webp',score:0.3,
+   interpEn:'Speed, ambition, unstoppable force. Charging forward without hesitation — but watch for blind spots.',
+   interpKo:'속도, 야망, 멈출 수 없는 힘. 망설임 없이 앞으로 돌진하지만 맹점을 조심하세요.',
+   numEn:'Knight — Charged action, speed, ambition. Rapid market execution — but guard against recklessness.',
+   numKo:'기사 — 충전된 행동, 속도, 야망. 빠른 시장 실행 — 하지만 무모함을 경계하세요.'},
+  {id:62,nameEn:'Queen of Swords',nameKo:'소드 여왕',img:'https://steve-p.org/cards/small/sm_RWSa-S-QU.webp',score:0.5,
+   interpEn:'Perceptive intellect, independence, decisive clarity. Sharp analysis cuts through market noise efficiently.',
+   interpKo:'예리한 지성, 독립성, 결단력 있는 명확함. 날카로운 분석이 시장 소음을 효율적으로 꿰뚫습니다.',
+   numEn:'Queen — Intellectual mastery, sharp clarity. Objective market analysis yields superior investment insight.',
+   numKo:'여왕 — 지적 숙달, 날카로운 명확함. 객관적인 시장 분석이 탁월한 투자 통찰을 만들어냅니다.'},
+  {id:63,nameEn:'King of Swords',nameKo:'소드 킹',img:'https://steve-p.org/cards/small/sm_RWSa-S-KI.webp',score:0.7,
+   interpEn:'Authority, analytical mastery, ethical leadership. Data-driven decisions guided by logic and discipline.',
+   interpKo:'권위, 분석적 숙달, 윤리적 리더십. 논리와 규율로 안내된 데이터 기반 결정.',
+   numEn:'King — Analytical command, absolute clarity. Mastering data and logic yields optimal market decisions.',
+   numKo:'킹 — 분석적 지휘, 절대적 명확함. 데이터와 논리 마스터링이 최적의 시장 결정을 만듭니다.'},
+  // Minor Arcana - Pentacles
+  {id:64,nameEn:'Ace of Pentacles',nameKo:'펜타클 에이스',img:'https://steve-p.org/cards/small/sm_RWSa-P-0A.webp',score:1.1,
+   interpEn:'New financial opportunity, prosperity seed, material start. A golden opportunity to build tangible wealth emerges.',
+   interpKo:'새로운 재정 기회, 번영의 씨앗, 물질적 시작. 실질적인 부를 쌓을 황금 기회가 나타납니다.',
+   numEn:'Ace (1) — Material beginnings, financial seed. The seed of tangible wealth and market prosperity is planted.',
+   numKo:'에이스(1) — 물질적 시작, 재정적 씨앗. 실질적인 부와 시장 번영의 씨앗이 심어집니다.'},
+  {id:65,nameEn:'Two of Pentacles',nameKo:'펜타클 2',img:'https://steve-p.org/cards/small/sm_RWSa-P-02.webp',score:0.2,
+   interpEn:'Balance, adaptability, juggling priorities. Managing multiple investments simultaneously. Stay flexible amid market fluctuations.',
+   interpKo:'균형, 적응력, 우선순위 조절. 여러 투자를 동시에 관리합니다. 시장 변동 속에서 유연하게 유지하세요.',
+   numEn:'2 — Duality, balance, adaptability. Flexible portfolio management adapts to changing conditions.',
+   numKo:'2 — 이중성, 균형, 적응력. 유연한 포트폴리오 관리가 변화하는 조건에 적응합니다.'},
+  {id:66,nameEn:'Three of Pentacles',nameKo:'펜타클 3',img:'https://steve-p.org/cards/small/sm_RWSa-P-03.webp',score:0.9,
+   interpEn:'Collaboration, craftsmanship, team effort. Skilled teamwork drives exceptional results. Quality execution is recognized.',
+   interpKo:'협업, 장인정신, 팀 노력. 능숙한 팀워크가 탁월한 결과를 이끕니다.',
+   numEn:'3 — Collaboration, skill, building together. Collective market expertise creates exceptional returns.',
+   numKo:'3 — 협업, 기술, 함께 구축하기. 집단적 시장 전문성이 탁월한 수익을 만듭니다.'},
+  {id:67,nameEn:'Four of Pentacles',nameKo:'펜타클 4',img:'https://steve-p.org/cards/small/sm_RWSa-P-04.webp',score:0.1,
+   interpEn:'Security, control, holding tight. Overly conservative — fear of loss prevents growth. Balance security with opportunity.',
+   interpKo:'보안, 통제, 꽉 쥠. 지나치게 보수적 — 손실 두려움이 성장을 방해합니다.',
+   numEn:'4 — Security, stability, hoarding. Excessive conservatism holds cash while markets grow.',
+   numKo:'4 — 보안, 안정성, 비축. 과도한 보수주의가 시장이 성장하는 동안 현금을 붙들고 있습니다.'},
+  {id:68,nameEn:'Five of Pentacles',nameKo:'펜타클 5',img:'https://steve-p.org/cards/small/sm_RWSa-P-05.webp',score:-1.1,
+   interpEn:'Financial hardship, poverty mindset, exclusion. A difficult period — resources dwindle and opportunity seems distant.',
+   interpKo:'재정적 어려움, 가난 마인드셋, 배제. 어려운 시기 — 자원이 줄어들고 기회가 멀어 보입니다.',
+   numEn:'5 — Loss, hardship, financial struggle. Market losses strain resources — protect remaining capital.',
+   numKo:'5 — 손실, 고난, 재정적 어려움. 시장 손실이 자원을 긴장시킵니다 — 남은 자본을 보호하세요.'},
+  {id:69,nameEn:'Six of Pentacles',nameKo:'펜타클 6',img:'https://steve-p.org/cards/small/sm_RWSa-P-06.webp',score:0.6,
+   interpEn:'Generosity, charity, balanced exchange. Wealth flows in cycles. Fair valuations and equitable distribution prevail.',
+   interpKo:'관대함, 자선, 균형 잡힌 교환. 부가 사이클로 흐릅니다. 공정한 평가와 공평한 분배가 지배합니다.',
+   numEn:'6 — Generosity, balance, fair exchange. Equitable value exchange creates sustainable market relationships.',
+   numKo:'6 — 관대함, 균형, 공정한 교환. 공평한 가치 교환이 지속 가능한 시장 관계를 만듭니다.'},
+  {id:70,nameEn:'Seven of Pentacles',nameKo:'펜타클 7',img:'https://steve-p.org/cards/small/sm_RWSa-P-07.webp',score:0.4,
+   interpEn:'Patience, long-term view, reassessment. Investment is growing but slowly. Stay patient — quality yields in time.',
+   interpKo:'인내, 장기적 관점, 재평가. 투자가 성장하고 있지만 느립니다. 인내하세요 — 품질은 시간이 지나면 수익을 냅니다.',
+   numEn:'7 — Patience, assessment, long-term growth. Value investing rewards patient, long-term perspective.',
+   numKo:'7 — 인내, 평가, 장기 성장. 가치 투자가 인내하는 장기적 관점을 보상합니다.'},
+  {id:71,nameEn:'Eight of Pentacles',nameKo:'펜타클 8',img:'https://steve-p.org/cards/small/sm_RWSa-P-08.webp',score:0.8,
+   interpEn:'Diligence, skill development, mastery. Committed practice creates expertise. Skill-driven investment analysis pays off.',
+   interpKo:'근면, 기술 개발, 숙달. 헌신적인 연습이 전문성을 만듭니다. 기술 기반 투자 분석이 결실을 맺습니다.',
+   numEn:'8 — Diligence, mastery, financial skill. Expertise in market analysis yields superior returns.',
+   numKo:'8 — 근면, 숙달, 재정적 기술. 시장 분석의 전문성이 탁월한 수익을 낳습니다.'},
+  {id:72,nameEn:'Nine of Pentacles',nameKo:'펜타클 9',img:'https://steve-p.org/cards/small/sm_RWSa-P-09.webp',score:1.0,
+   interpEn:'Abundance, independence, self-sufficiency. Financial success achieved through discipline and refinement. Wealth is secure.',
+   interpKo:'풍요, 독립, 자급자족. 규율과 세련됨을 통해 재정적 성공을 달성합니다. 부가 안전합니다.',
+   numEn:'9 — Abundance, self-reliance, near-completion. Independent financial security is within reach.',
+   numKo:'9 — 풍요, 자립, 거의 완성. 독립적인 재정 안보가 손에 닿을 범위에 있습니다.'},
+  {id:73,nameEn:'Ten of Pentacles',nameKo:'펜타클 10',img:'https://steve-p.org/cards/small/sm_RWSa-P-10.webp',score:1.2,
+   interpEn:'Legacy wealth, permanence, generational success. Ultimate financial achievement — wealth that endures across generations.',
+   interpKo:'유산 부, 영속성, 세대적 성공. 궁극적 재정 성취 — 세대를 거쳐 지속되는 부.',
+   numEn:'10/1 — Legacy, generational wealth, completion. Peak financial achievement and lasting market success.',
+   numKo:'10/1 — 유산, 세대적 부, 완성. 최정상 재정 성취와 지속적인 시장 성공.'},
+  {id:74,nameEn:'Page of Pentacles',nameKo:'펜타클 페이지',img:'https://steve-p.org/cards/small/sm_RWSa-P-J1.webp',score:0.5,
+   interpEn:'Ambition, diligence, early investment. A new financial study begins. Patient research lays the groundwork.',
+   interpKo:'야망, 근면, 초기 투자. 새로운 재정 연구가 시작됩니다. 인내하는 연구가 기반을 마련합니다.',
+   numEn:'Page — Financial curiosity, diligent study. Thorough investment research builds future wealth foundations.',
+   numKo:'페이지 — 재정적 호기심, 근면한 학습. 철저한 투자 연구가 미래 부의 기반을 구축합니다.'},
+  {id:75,nameEn:'Knight of Pentacles',nameKo:'펜타클 기사',img:'https://steve-p.org/cards/small/sm_RWSa-P-J2.webp',score:0.7,
+   interpEn:'Reliability, method, patience. Steady progress through consistent effort. Reliable fundamental analysis delivers.',
+   interpKo:'신뢰성, 방법, 인내. 꾸준한 노력을 통한 안정적인 진전. 신뢰할 수 있는 기본적 분석이 결과를 냅니다.',
+   numEn:'Knight — Methodical progress, reliability, patience. Steady fundamental analysis yields consistent returns.',
+   numKo:'기사 — 방법론적 진전, 신뢰성, 인내. 꾸준한 기본적 분석이 일관된 수익을 낳습니다.'},
+  {id:76,nameEn:'Queen of Pentacles',nameKo:'펜타클 여왕',img:'https://steve-p.org/cards/small/sm_RWSa-P-QU.webp',score:1.0,
+   interpEn:'Practical nurturing, abundance, security. Grounded and wise financial stewardship creates lasting wealth.',
+   interpKo:'실용적 양육, 풍요, 보안. 현실적이고 현명한 재정 관리가 지속적인 부를 만듭니다.',
+   numEn:'Queen — Practical mastery, nurturing abundance. Wise stewardship of assets creates sustainable wealth.',
+   numKo:'여왕 — 실용적 숙달, 풍요 양육. 현명한 자산 관리가 지속 가능한 부를 만듭니다.'},
+  {id:77,nameEn:'King of Pentacles',nameKo:'펜타클 킹',img:'https://steve-p.org/cards/small/sm_RWSa-P-KI.webp',score:1.3,
+   interpEn:'Wealth mastery, business success, reliability. The pinnacle of financial authority — steady, proven, and abundantly rewarded.',
+   interpKo:'부의 숙달, 사업 성공, 신뢰성. 재정적 권위의 정점 — 꾸준하고 검증되며 풍부하게 보상받습니다.',
+   numEn:'King — Financial mastery, business empire. The ultimate authority on wealth creation and market mastery.',
+   numKo:'킹 — 재정적 숙달, 사업 제국. 부 창출과 시장 숙달에 관한 궁극적 권위.'},
+];
+
+// ============================================================
+// APP STATE
+// ============================================================
+let selectedStock = null;
+let drawnCards = [];
+let adviceCard = null;
+let positions = ['MY MINDSET','EXPECTED PERFORMANCE','EXTERNAL VARIABLES'];
+
+// ============================================================
+// STARFIELD
+// ============================================================
+(function initStars() {
+  const canvas = document.getElementById('starfield');
+  const ctx = canvas.getContext('2d');
+  let stars = [];
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+  for (let i = 0; i < 180; i++) {
+    stars.push({
+      x: Math.random() * window.innerWidth,
+      y: Math.random() * window.innerHeight,
+      r: Math.random() * 1.5 + 0.3,
+      a: Math.random(),
+      da: (Math.random() - 0.5) * 0.008
+    });
+  }
+  function animate() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    stars.forEach(s => {
+      s.a += s.da;
+      if (s.a <= 0 || s.a >= 1) s.da *= -1;
+      ctx.beginPath();
+      ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(animate);
+  }
+  animate();
+})();
+
+// ============================================================
+// LANGUAGE TOGGLE
+// ============================================================
+function applyTranslations() {
+  const T = TRANSLATIONS[currentLang];
+  document.getElementById('langToggle').textContent = T.langBtn;
+  document.title = currentLang === 'en' ? 'Tarot Investment Guide' : 'Tarot 투자 가이드';
+  document.querySelector('.header h1').textContent = T.title;
+  document.getElementById('headerSubtitle').textContent = T.subtitle;
+  document.getElementById('stockInput').placeholder = T.placeholder;
+  document.getElementById('drawBtn').textContent = T.drawBtn;
+  document.getElementById('spreadTitle').textContent = T.spreadTitle;
+  document.getElementById('adviceBtn').textContent = T.adviceBtn;
+  document.getElementById('advicePosLabel').textContent = T.advicePosLabel;
+  document.getElementById('resetBtn').textContent = T.resetBtn;
+  document.getElementById('disclaimer').textContent = T.disclaimer;
+  document.getElementById('labelStrongSell').textContent = T.labelStrongSell;
+  document.getElementById('labelSell').textContent = T.labelSell;
+  document.getElementById('labelHold').textContent = T.labelHold;
+  document.getElementById('labelBuy').textContent = T.labelBuy;
+  document.getElementById('labelStrongBuy').textContent = T.labelStrongBuy;
+  if (document.getElementById('realtimeTitle')) {
+    document.getElementById('realtimeTitle').textContent = T.realtimeTitle;
+  }
+  // Re-render card info if drawn
+  drawnCards.forEach((card, i) => {
+    const slot = document.getElementById(`card-info-${i}`);
+    if (slot) renderCardInfo(slot, card, i);
+  });
+  if (adviceCard) {
+    const slot = document.getElementById('advice-card-info');
+    if (slot) renderCardInfo(slot, adviceCard, -1);
+  }
+  // Re-render recommendation
+  if (adviceCard) computeAndShowResult();
+}
+
+document.getElementById('langToggle').addEventListener('click', () => {
+  currentLang = currentLang === 'en' ? 'ko' : 'en';
+  applyTranslations();
+});
+
+// ============================================================
+// AUTOCOMPLETE
+// ============================================================
+const input = document.getElementById('stockInput');
+const acList = document.getElementById('autocompleteList');
+const statusEl = document.getElementById('stockStatus');
+
+function renderAC(results) {
+  acList.innerHTML = '';
+  if (!results.length) { acList.classList.remove('open'); return; }
+  results.forEach(s => {
+    const item = document.createElement('div');
+    item.className = 'ac-item';
+    item.innerHTML = `
+      <span>
+        <span class="ac-name">${s.name}</span>
+        <span class="ac-code">${s.code}</span>
+      </span>
+      <span class="ac-market ${s.market.toLowerCase()}">${s.market}</span>
+    `;
+    item.addEventListener('click', () => {
+      selectedStock = s;
+      input.value = s.name;
+      acList.classList.remove('open');
+      statusEl.textContent = TRANSLATIONS[currentLang].searchSuccess(s.name, s.code, s.market);
+      statusEl.className = 'success';
+    });
+    acList.appendChild(item);
+  });
+  acList.classList.add('open');
+}
+
+input.addEventListener('input', () => {
+  const v = input.value.trim();
+  selectedStock = null;
+  statusEl.textContent = '';
+  statusEl.className = '';
+  if (!v) { acList.classList.remove('open'); return; }
+  // Detect type
+  if (/^[A-Za-z]/.test(v)) {
+    acList.classList.remove('open'); return;
+  }
+  if (/^\d+$/.test(v)) {
+    statusEl.textContent = TRANSLATIONS[currentLang].searchInvalid;
+    statusEl.className = 'error';
+    acList.classList.remove('open'); return;
+  }
+  const results = searchKoreanStock(v);
+  renderAC(results);
+});
+
+document.addEventListener('click', e => {
+  if (!e.target.closest('.input-wrapper')) acList.classList.remove('open');
+});
+
+// ============================================================
+// DRAW CARDS
+// ============================================================
+document.getElementById('drawBtn').addEventListener('click', drawMainCards);
+
+function getStockInfo() {
+  const v = input.value.trim();
+  if (!v) return null;
+  if (/^\d+$/.test(v)) return null;
+  if (/^[A-Za-z]{1,6}$/.test(v)) {
+    return { name: v.toUpperCase(), code: v.toUpperCase(), type: 'US' };
+  }
+  if (selectedStock) return { ...selectedStock, type: 'KR' };
+  // Try to find by name
+  const results = searchKoreanStock(v);
+  if (results.length === 1) {
+    selectedStock = results[0];
+    return { ...selectedStock, type: 'KR' };
+  }
+  if (results.length > 1) {
+    renderAC(results);
+    statusEl.textContent = currentLang === 'en' ? 'Please select a stock from the list.' : '목록에서 종목을 선택해 주세요.';
+    statusEl.className = 'error';
+    return null;
+  }
+  statusEl.textContent = TRANSLATIONS[currentLang].searchNotFound;
+  statusEl.className = 'error';
+  return null;
+}
+
+function drawMainCards() {
+  const stock = getStockInfo();
+  if (!stock) return;
+  selectedStock = stock;
+
+  // Reset
+  drawnCards = [];
+  adviceCard = null;
+  document.getElementById('cardsRow').innerHTML = '';
+  document.getElementById('adviceCardSlot').innerHTML = '';
+  document.getElementById('adviceArea').style.display = 'none';
+  document.getElementById('adviceBtnWrap').style.display = 'none';
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('realTimeSection').style.display = 'none';
+  document.getElementById('adMid').style.display = 'none';
+  document.getElementById('adBottom').style.display = 'none';
+  document.getElementById('resetBtn').style.display = 'none';
+  document.getElementById('spreadArea').style.display = 'block';
+
+  // Shuffle and pick 3
+  const deck = [...TAROT_CARDS].sort(() => Math.random() - 0.5);
+  drawnCards = deck.slice(0, 3);
+
+  const T = TRANSLATIONS[currentLang];
+  const posLabels = T.positions;
+
+  const row = document.getElementById('cardsRow');
+  drawnCards.forEach((card, i) => {
+    const slot = document.createElement('div');
+    slot.className = 'card-slot';
+    slot.innerHTML = `
+      <div class="pos-label">${posLabels[i]}</div>
+      <div class="card-flipper">
+        <div class="card-inner" id="card-inner-${i}">
+          <div class="card-face card-back">🔮</div>
+          <div class="card-face card-front">
+            <img src="${card.img}" alt="${card.nameEn}" loading="lazy">
+          </div>
+        </div>
+      </div>
+      <div class="card-info" id="card-info-${i}"></div>
+    `;
+    row.appendChild(slot);
+    setTimeout(() => {
+      document.getElementById(`card-inner-${i}`).classList.add('flipped');
+      setTimeout(() => {
+        renderCardInfo(document.getElementById(`card-info-${i}`), card, i);
+      }, 400);
+    }, i * 300 + 200);
+  });
+
+  // Show advice button after cards
+  setTimeout(() => {
+    document.getElementById('adviceBtnWrap').style.display = 'block';
+  }, drawnCards.length * 300 + 800);
+}
+
+function renderCardInfo(container, card, idx) {
+  const T = TRANSLATIONS[currentLang];
+  const interp = currentLang === 'en' ? card.interpEn : card.interpKo;
+  const numText = currentLang === 'en' ? card.numEn : card.numKo;
+  container.innerHTML = `
+    <div class="card-name-en">${card.nameEn}</div>
+    <div class="card-name-ko">${card.nameKo}</div>
+    <div class="card-interpretation">${interp}</div>
+    <div class="card-numerology">
+      <span class="num-title">${T.numTitle}</span>
+      ${numText}
+    </div>
+  `;
+}
+
+// ============================================================
+// ADVICE CARD
+// ============================================================
+document.getElementById('adviceBtn').addEventListener('click', drawAdviceCard);
+
+function drawAdviceCard() {
+  const usedIds = drawnCards.map(c => c.id);
+  const remaining = TAROT_CARDS.filter(c => !usedIds.includes(c.id));
+  adviceCard = remaining[Math.floor(Math.random() * remaining.length)];
+
+  document.getElementById('adviceArea').style.display = 'block';
+  document.getElementById('adviceBtnWrap').style.display = 'none';
+
+  const slot = document.getElementById('adviceCardSlot');
+  slot.innerHTML = `
+    <div class="card-flipper">
+      <div class="card-inner" id="advice-inner">
+        <div class="card-face card-back">🔮</div>
+        <div class="card-face card-front">
+          <img src="${adviceCard.img}" alt="${adviceCard.nameEn}" loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="card-info" id="advice-card-info"></div>
+  `;
+
+  setTimeout(() => {
+    document.getElementById('advice-inner').classList.add('flipped');
+    setTimeout(() => {
+      renderCardInfo(document.getElementById('advice-card-info'), adviceCard, -1);
+    }, 400);
+  }, 200);
+
+  setTimeout(() => {
+    computeAndShowResult();
+    document.getElementById('adMid').style.display = 'block';
+    document.getElementById('adBottom').style.display = 'block';
+    document.getElementById('resetBtn').style.display = 'block';
+  }, 900);
+}
+
+// ============================================================
+// COMPUTE RESULT
+// ============================================================
+function computeAndShowResult() {
+  const T = TRANSLATIONS[currentLang];
+  const score = drawnCards[0].score * 0.20 +
+                drawnCards[1].score * 0.35 +
+                drawnCards[2].score * 0.35 +
+                (adviceCard ? adviceCard.score * 0.10 : 0);
+
+  let rec, cls;
+  if (score > 1.0) { rec = 'strong-buy'; cls = 'strong-buy'; }
+  else if (score > 0.4) { rec = 'buy'; cls = 'buy'; }
+  else if (score > -0.4) { rec = 'hold'; cls = 'hold'; }
+  else if (score > -1.0) { rec = 'sell'; cls = 'sell'; }
+  else { rec = 'strong-sell'; cls = 'strong-sell'; }
+
+  // Energy bar needle
+  const pct = ((score + 2) / 4) * 100;
+  const clampedPct = Math.max(2, Math.min(98, pct));
+  document.getElementById('energyNeedle').style.left = clampedPct + '%';
+
+  // Rec box
+  const box = document.getElementById('recBox');
+  box.className = 'rec-box ' + cls;
+  document.getElementById('recLabel').textContent = T.recLabels[rec];
+  document.getElementById('recLabel').style.color = { 'strong-buy':'#1a7a3a','buy':'#27ae60','hold':'#f39c12','sell':'#e74c3c','strong-sell':'#c0392b' }[rec];
+  document.getElementById('recScore').textContent = `${T.scoreLabel}: ${score.toFixed(2)}`;
+  document.getElementById('recSummary').textContent = T.recSummaries[rec];
+
+  document.getElementById('resultSection').style.display = 'block';
+
+  // Real-time links
+  buildRealtimeLinks();
+}
+
+function buildRealtimeLinks() {
+  const T = TRANSLATIONS[currentLang];
+  const s = selectedStock;
+  if (!s) return;
+
+  const section = document.getElementById('realTimeSection');
+  const btnsDiv = document.getElementById('realtimeButtons');
+  btnsDiv.innerHTML = '';
+
+  if (s.type === 'KR') {
+    const code = s.code;
+    const a1 = document.createElement('a');
+    a1.className = 'realtime-btn naver';
+    a1.href = `https://finance.naver.com/item/main.naver?code=${code}`;
+    a1.target = '_blank';
+    a1.rel = 'noopener noreferrer';
+    a1.textContent = T.navLabel;
+    btnsDiv.appendChild(a1);
+  } else {
+    const ticker = s.code.toLowerCase();
+    const a1 = document.createElement('a');
+    a1.className = 'realtime-btn sa';
+    a1.href = `https://stockanalysis.com/stocks/${ticker}/forecast/`;
+    a1.target = '_blank';
+    a1.rel = 'noopener noreferrer';
+    a1.textContent = T.saForecastLabel;
+    btnsDiv.appendChild(a1);
+    const a2 = document.createElement('a');
+    a2.className = 'realtime-btn sa';
+    a2.href = `https://stockanalysis.com/stocks/${ticker}/`;
+    a2.target = '_blank';
+    a2.rel = 'noopener noreferrer';
+    a2.textContent = T.saDetailLabel;
+    btnsDiv.appendChild(a2);
+  }
+  section.style.display = 'block';
+}
+
+// ============================================================
+// RESET
+// ============================================================
+document.getElementById('resetBtn').addEventListener('click', () => {
+  selectedStock = null;
+  drawnCards = [];
+  adviceCard = null;
+  input.value = '';
+  statusEl.textContent = '';
+  statusEl.className = '';
+  document.getElementById('spreadArea').style.display = 'none';
+  document.getElementById('resultSection').style.display = 'none';
+  document.getElementById('realTimeSection').style.display = 'none';
+  document.getElementById('adMid').style.display = 'none';
+  document.getElementById('adBottom').style.display = 'none';
+  document.getElementById('resetBtn').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(() => input.focus(), 400);
+});
+</script>
+</body>
+</html>
